@@ -101,6 +101,7 @@ def get_db_path() -> Path:
 def get_model_config(
     provider: Optional[str] = None,
     model: Optional[str] = None,
+    api_key: Optional[str] = None,
 ) -> ModelConfig:
     """Resolve provider, model, base_url, and API key from arguments or environment."""
     resolved_provider = (provider or os.getenv("LLM_PROVIDER", "openrouter")).strip().lower()
@@ -110,13 +111,13 @@ def get_model_config(
 
     spec = PROVIDERS[resolved_provider]
     resolved_model = (model or os.getenv("LLM_MODEL", "")).strip() or spec.default_models[0]
-    api_key = os.getenv(spec.api_key_env, "").strip()
+    resolved_key = (api_key or os.getenv(spec.api_key_env, "")).strip()
 
     return ModelConfig(
         provider=resolved_provider,
         model=resolved_model,
         base_url=spec.base_url,
-        api_key=api_key,
+        api_key=resolved_key,
     )
 
 
