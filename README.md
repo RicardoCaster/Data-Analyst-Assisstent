@@ -48,6 +48,18 @@ AI Data Analyst Assistant for natural-language queries over a simulated ERP data
    streamlit run app.py
    ```
 
+## Evaluation & Model Comparison
+Run the 32-question benchmark (`eval/questions.json`) across two or more models configured in `.env`:
+```bash
+python -m eval.run_eval --models openrouter:meta-llama/llama-3.3-70b-instruct:free groq:llama-3.3-70b-versatile --delay 2
+```
+This writes full per-question results, 95% Wilson confidence intervals, failure breakdown, request counts (`M`), and `wilson_comparison.svg` to `eval/results/`.
+
+Run unit tests:
+```bash
+pytest -v
+```
+
 ## Data Attribution
 - **Northwind SQLite3** database from [`jpwhite3/northwind-SQLite3`](https://github.com/jpwhite3/northwind-SQLite3) (MIT License), stored at `data/northwind.db`.
 
