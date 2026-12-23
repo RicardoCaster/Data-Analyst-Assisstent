@@ -11,16 +11,16 @@
 <text x="572.5" y="221" text-anchor="middle" font-size="12" fill="#6b7280">75%</text>
 <line x1="670.0" y1="55" x2="670.0" y2="201" stroke="#e5e7eb" stroke-width="1"/>
 <text x="670.0" y="221" text-anchor="middle" font-size="12" fill="#6b7280">100%</text>
-<text x="266" y="103.0" text-anchor="end" font-size="12" font-weight="600" fill="#1f2937">openrouter:google/gemma-4-31b-it:free</text>
-<line x1="280.0" y1="99.0" x2="321.8" y2="99.0" stroke="#2563eb" stroke-width="3"/>
-<line x1="280.0" y1="92.0" x2="280.0" y2="106.0" stroke="#2563eb" stroke-width="2.5"/>
-<line x1="321.8" y1="92.0" x2="321.8" y2="106.0" stroke="#2563eb" stroke-width="2.5"/>
-<circle cx="280.0" cy="99.0" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
-<text x="746" y="103.0" text-anchor="end" font-size="12" fill="#374151">0/32 (0.0%)</text>
-<text x="266" y="171.0" text-anchor="end" font-size="12" font-weight="600" fill="#1f2937">groq:openai/gpt-oss-120b</text>
-<line x1="468.4" y1="167.0" x2="590.4" y2="167.0" stroke="#059669" stroke-width="3"/>
-<line x1="468.4" y1="160.0" x2="468.4" y2="174.0" stroke="#059669" stroke-width="2.5"/>
-<line x1="590.4" y1="160.0" x2="590.4" y2="174.0" stroke="#059669" stroke-width="2.5"/>
-<circle cx="535.9" cy="167.0" r="6" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
-<text x="746" y="171.0" text-anchor="end" font-size="12" fill="#374151">21/32 (65.6%)</text>
+<text x="266" y="103.0" text-anchor="end" font-size="12" font-weight="600" fill="#1f2937">groq:openai/gpt-oss-120b</text>
+<line x1="468.4" y1="99.0" x2="590.4" y2="99.0" stroke="#2563eb" stroke-width="3"/>
+<line x1="468.4" y1="92.0" x2="468.4" y2="106.0" stroke="#2563eb" stroke-width="2.5"/>
+<line x1="590.4" y1="92.0" x2="590.4" y2="106.0" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="535.9" cy="99.0" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<text x="746" y="103.0" text-anchor="end" font-size="12" fill="#374151">21/32 (65.6%)</text>
+<text x="266" y="171.0" text-anchor="end" font-size="12" font-weight="600" fill="#1f2937">groq:openai/gpt-oss-20b</text>
+<line x1="444.8" y1="167.0" x2="570.5" y2="167.0" stroke="#059669" stroke-width="3"/>
+<line x1="444.8" y1="160.0" x2="444.8" y2="174.0" stroke="#059669" stroke-width="2.5"/>
+<line x1="570.5" y1="160.0" x2="570.5" y2="174.0" stroke="#059669" stroke-width="2.5"/>
+<circle cx="511.6" cy="167.0" r="6" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+<text x="746" y="171.0" text-anchor="end" font-size="12" fill="#374151">19/32 (59.4%)</text>
 </svg>
