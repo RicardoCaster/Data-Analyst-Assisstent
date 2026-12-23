@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
+
+APP_PATH = Path(__file__).resolve().parent.parent / "app.py"
 
 from src.agent import AgentResponse, ToolStep
 from src.ui_helpers import (
@@ -93,7 +97,7 @@ def test_streamlit_app_renders_example_and_resets(monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setattr("src.agent.run_agent", lambda **kwargs: mock_response)
 
-    at = AppTest.from_file("app.py", default_timeout=15)
+    at = AppTest.from_file(APP_PATH, default_timeout=15)
     at.run()
     assert not at.exception
     assert len(at.sidebar.selectbox) == 1
@@ -121,7 +125,7 @@ def test_streamlit_app_handles_error_without_traceback(monkeypatch: pytest.Monke
     )
     monkeypatch.setattr("src.agent.run_agent", lambda **kwargs: err_response)
 
-    at = AppTest.from_file("app.py", default_timeout=15)
+    at = AppTest.from_file(APP_PATH, default_timeout=15)
     at.run()
     at.chat_input[0].set_value("How many orders?").run()
 
