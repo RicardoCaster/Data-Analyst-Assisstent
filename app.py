@@ -65,15 +65,26 @@ def _render_sidebar() -> tuple[str, str, str]:
     with st.sidebar:
         st.header("Settings")
 
-        default_provider = os.getenv("LLM_PROVIDER", "openrouter").strip().lower()
+        explicit_provider = os.getenv("LLM_PROVIDER", "").strip().lower()
+        default_provider = explicit_provider or "groq"
         default_model = os.getenv("LLM_MODEL", "").strip()
         default_idx = 0
-        for idx, opt in enumerate(options):
-            if opt["provider"] == default_provider and (
-                not default_model or opt["model"] == default_model
-            ):
-                default_idx = idx
-                break
+        matched_explicit = False
+        if explicit_provider:
+            for idx, opt in enumerate(options):
+                if opt["provider"] == default_provider and (
+                    not default_model or opt["model"] == default_model
+                ):
+                    default_idx = idx
+                    matched_explicit = True
+                    break
+        if not matched_explicit:
+            # Prefer the first model whose provider has an API key configured.
+            for idx, opt in enumerate(options):
+                spec_env = PROVIDERS[opt["provider"]].api_key_env
+                if resolve_api_key(spec_env, secrets=secrets):
+                    default_idx = idx
+                    break
 
         selected_idx = st.selectbox(
             "Model",

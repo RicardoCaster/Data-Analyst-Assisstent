@@ -31,25 +31,26 @@ class ProviderSpec:
 
 
 PROVIDERS: Dict[str, ProviderSpec] = {
-    "openrouter": ProviderSpec(
-        name="openrouter",
-        display_name="OpenRouter (Free Tier)",
-        base_url="https://openrouter.ai/api/v1",
-        api_key_env="OPENROUTER_API_KEY",
-        default_models=(
-            "meta-llama/llama-3.3-70b-instruct:free",
-            "qwen/qwen-2.5-72b-instruct:free",
-            "google/gemma-3-27b-it:free",
-        ),
-    ),
     "groq": ProviderSpec(
         name="groq",
         display_name="Groq (Free Tier)",
         base_url="https://api.groq.com/openai/v1",
         api_key_env="GROQ_API_KEY",
         default_models=(
-            "llama-3.3-70b-versatile",
-            "llama-3.1-8b-instant",
+            "openai/gpt-oss-120b",
+            "openai/gpt-oss-20b",
+            "qwen/qwen3.8-27b",
+        ),
+    ),
+    "openrouter": ProviderSpec(
+        name="openrouter",
+        display_name="OpenRouter (Free Tier)",
+        base_url="https://openrouter.ai/api/v1",
+        api_key_env="OPENROUTER_API_KEY",
+        default_models=(
+            "google/gemma-4-31b-it:free",
+            "google/gemma-4-26b-a4b-it:free",
+            "nvidia/nemotron-3-ultra-550b-a55b:free",
         ),
     ),
     "google": ProviderSpec(
@@ -104,7 +105,7 @@ def get_model_config(
     api_key: Optional[str] = None,
 ) -> ModelConfig:
     """Resolve provider, model, base_url, and API key from arguments or environment."""
-    resolved_provider = (provider or os.getenv("LLM_PROVIDER", "openrouter")).strip().lower()
+    resolved_provider = (provider or os.getenv("LLM_PROVIDER", "groq")).strip().lower()
     if resolved_provider not in PROVIDERS:
         supported = ", ".join(sorted(PROVIDERS))
         raise ValueError(f"Unsupported LLM_PROVIDER '{resolved_provider}'. Supported: {supported}")
