@@ -2,6 +2,12 @@
 
 AI Data Analyst Assistant for natural-language queries over a simulated ERP database (**Northwind SQLite**). Built as **Project 3** for the *Vibe Coding* course.
 
+## Links
+- **Live Demo (Streamlit):** https://dataanalystpro.streamlit.app/
+- **Project Landing Page (GitHub Pages):** https://ricardocaster.github.io/Data-Analyst-Assisstent/
+- **PDF Report (2 pages):** [docs/project_report.pdf](docs/project_report.pdf)
+- **Demo Video Script:** [docs/demo_script.md](docs/demo_script.md)
+
 ## Features
 - Translates natural-language business questions into read-only SQLite `SELECT` queries.
 - Inspects database schema before querying and self-corrects SQL errors.
