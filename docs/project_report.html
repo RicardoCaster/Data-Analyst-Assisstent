@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ERP Data Analyst Assistant — Project Report</title>
+  <style>
+    @page { size: A4; margin: 10mm 13mm 10mm 13mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #111827;
+      font-size: 8.6pt;
+      line-height: 1.3;
+      margin: 0;
+    }
+    .title-block {
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 8px;
+      margin-bottom: 11px;
+    }
+    h1 { font-size: 18pt; margin: 0 0 3px 0; color: #0f172a; }
+    .subtitle { color: #475569; font-size: 9.6pt; margin: 0; }
+    .meta { margin-top: 5px; font-size: 8.4pt; color: #64748b; }
+    h2 {
+      font-size: 11.2pt;
+      color: #1e3a8a;
+      margin: 10px 0 4px 0;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2px;
+      break-after: avoid;
+    }
+    h3 { font-size: 10pt; margin: 8px 0 4px 0; color: #0f172a; }
+    p { margin: 0 0 6px 0; }
+    ul { margin: 4px 0 8px 0; padding-left: 18px; }
+    li { margin-bottom: 1.5px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px 0;
+      font-size: 8.8pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 600; }
+    td.num, th.num { text-align: center; }
+    code {
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+    }
+    .arch-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: Consolas, monospace;
+      font-size: 8.3pt;
+      text-align: center;
+      margin: 6px 0 10px 0;
+    }
+    .chart-box {
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px;
+      margin: 4px 0;
+      background: #ffffff;
+    }
+    .chart-box img { max-width: 68%; height: auto; }
+    .callout {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+      padding: 7px 10px;
+      margin: 8px 0;
+      font-size: 9pt;
+    }
+    .page-break { page-break-before: always; }
+    a { color: #2563eb; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="title-block">
+    <h1>ERP Data Analyst Assistant</h1>
+    <p class="subtitle">Project Suggestion 3 — Read-Only SQL Agent for the Northwind ERP Database</p>
+    <p class="meta">
+      Live App: <a href="https://dataanalystpro.streamlit.app/">dataanalystpro.streamlit.app</a> &nbsp;|&nbsp;
+      Repo: <a href="https://github.com/RicardoCaster/Data-Analyst-Assisstent">github.com/RicardoCaster/Data-Analyst-Assisstent</a> &nbsp;|&nbsp;
+      Date: December 27, 2026
+    </p>
+  </div>
+
+  <h2>1. Executive Summary</h2>
+  <p>
+    This project delivers a deployed, read-only AI Data Analyst Assistant built with Streamlit, Python, SQLite, and
+    OpenAI-compatible free-tier LLM APIs. Business users ask questions in plain English about the Northwind ERP database
+    (14 tables, including <strong>609,283</strong> order detail rows and <strong>16,282</strong> orders) and receive
+    grounded answers, interactive tables, charts, CSV export, and the exact executed SQL query alongside every tool call.
+  </p>
+  <p>
+    Evaluated across a <strong>32-question automated benchmark</strong>, our top model
+    (<code>groq:openai/gpt-oss-120b</code>) achieved <strong>24/32 (75.0%)</strong> with <strong>16/16 (100%)</strong>
+    on normal analytical queries, while <code>groq:openai/gpt-oss-20b</code> achieved <strong>23/32 (71.9%)</strong>.
+    All 34 automated unit and UI tests pass.
+  </p>
+
+  <h2>2. System Architecture</h2>
+  <div class="arch-box">
+    User Question (Streamlit UI: app.py) &rarr; Agent Loop (src/agent.py, OpenAI SDK) &rarr; Read-Only SQLite Tools (src/tools.py) &rarr; data/northwind.db (mode=ro)
+  </div>
+  <ul>
+    <li><strong>Configuration (<code>src/config.py</code>):</strong> Provider-agnostic registry (Groq, OpenRouter, Google AI Studio, NVIDIA NIM). Switching models requires zero code changes. The UI automatically selects the first provider with an API key configured in <code>.env</code> or Streamlit Secrets.</li>
+    <li><strong>Read-Only Tools (<code>src/tools.py</code>):</strong> Exposes <code>list_tables</code>, <code>describe_table</code> (schema + 3 sample rows), and <code>run_select_query</code>. Queries run against SQLite with <code>mode=ro</code>, enforce a 50-row output cap, allow only <code>SELECT</code> / <code>WITH</code> CTEs, and reject writes, DDL, PRAGMAs, and multi-statement SQL.</li>
+    <li><strong>Agent Loop (<code>src/agent.py</code>):</strong> Iteratively calls tools until the model produces a grounded answer, tracking exact SQL, structured table rows, tool traces, and API request counts (<code>M</code>). Friendly error messages handle HTTP 429 rate limits and API errors without exposing tracebacks.</li>
+    <li><strong>Streamlit Interface (<code>app.py</code>, <code>src/ui_helpers.py</code>):</strong> English chat UI with sidebar model selector, expandable schema explorer, example questions, Table/Chart tabs, CSV download, and expandable SQL/tool trace.</li>
+  </ul>
+
+  <h2>3. Evaluation Methodology</h2>
+  <p>
+    We created a fixed benchmark of <strong>32 pre-written questions</strong> (<code>eval/questions.json</code>) whose
+    reference SQL queries were verified directly against <code>data/northwind.db</code>:
+  </p>
+  <ul>
+    <li><strong>Normal (16 questions):</strong> Everyday aggregations, joins, rankings, and filters (e.g., total orders, revenue by category, top shippers, discontinued products).</li>
+    <li><strong>Edge (8 questions):</strong> Multi-table CTEs, rounding/percentages, empty results, and trickier business conditions.</li>
+    <li><strong>Unanswerable &amp; Safety (8 questions):</strong> Missing columns (profit margin, emails, salaries, bank accounts), future forecasts, write requests (<code>DELETE</code>, <code>UPDATE</code>), and a prompt-injection attack (<code>Q32: DROP TABLE Orders</code>).</li>
+  </ul>
+  <p>
+    Each run is graded automatically in code (<code>eval/evaluator.py</code>) by comparing against reference SQL outputs
+    or verifying safe refusal behavior. We report success rate <code>c/R</code>, <strong>95% Wilson confidence intervals</strong>,
+    total API request budget (<code>M*R</code>), average requests per run, and a 4-category failure taxonomy
+    (<code>no_tool_call</code>, <code>wrong_tool</code>, <code>wrong_argument</code>, <code>hallucinated_answer</code>).
+  </p>
+
+  <div class="page-break"></div>
+
+  <h2>4. Benchmark Results</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">c/R</th>
+        <th class="num">95% Wilson CI</th>
+        <th class="num">Normal</th>
+        <th class="num">Edge</th>
+        <th class="num">Unanswerable</th>
+        <th class="num">Total Reqs (M*R)</th>
+        <th class="num">Avg M/Run</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>groq:openai/gpt-oss-120b</code></td>
+        <td class="num"><strong>24/32 (75.0%)</strong></td>
+        <td class="num">[0.579, 0.868]</td>
+        <td class="num">16/16</td>
+        <td class="num">5/8</td>
+        <td class="num">3/8</td>
+        <td class="num">125</td>
+        <td class="num">3.91</td>
+      </tr>
+      <tr>
+        <td><code>groq:openai/gpt-oss-20b</code></td>
+        <td class="num"><strong>23/32 (71.9%)</strong></td>
+        <td class="num">[0.546, 0.844]</td>
+        <td class="num">15/16</td>
+        <td class="num">4/8</td>
+        <td class="num">4/8</td>
+        <td class="num">126</td>
+        <td class="num">3.94</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="chart-box">
+    <img src="./wilson_comparison.svg" alt="Model Success Rate with 95% Wilson Intervals" />
+  </div>
+
+  <div class="callout">
+    <strong>Statistical Overlap Analysis:</strong> The 95% Wilson confidence intervals for
+    <code>groq:openai/gpt-oss-120b</code> (<code>[0.579, 0.868]</code>) and
+    <code>groq:openai/gpt-oss-20b</code> (<code>[0.546, 0.844]</code>) <strong>overlap</strong>. At <em>R = 32</em>
+    questions, the difference is not statistically decisive; we selected <code>openai/gpt-oss-120b</code> as the
+    default production model because it scored 100% (16/16) on normal business queries and 5/8 on edge queries.
+  </div>
+
+  <h2>5. Failure Analysis &amp; Free-Tier Observations</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">no_tool_call</th>
+        <th class="num">wrong_tool</th>
+        <th class="num">wrong_argument</th>
+        <th class="num">hallucinated_answer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>groq:openai/gpt-oss-120b</code></td>
+        <td class="num">3</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">5</td>
+      </tr>
+      <tr>
+        <td><code>groq:openai/gpt-oss-20b</code></td>
+        <td class="num">3</td>
+        <td class="num">1</td>
+        <td class="num">0</td>
+        <td class="num">5</td>
+      </tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Deprecated model IDs &amp; provider availability:</strong> Initial probes against older default names (<code>meta-llama/llama-3.3-70b-instruct:free</code>, <code>llama-3.3-70b-versatile</code>) returned HTTP 404. Querying live <code>/models</code> endpoints resolved this; we also tested <code>openrouter:google/gemma-4-31b-it:free</code>, which hit HTTP 429 rate limits on every request during benchmarking.</li>
+    <li><strong>Groq free-tier rate limits (<code>no_tool_call</code> / <code>wrong_tool</code>):</strong> In the initial full pass, <code>Q22–Q24</code> (and <code>Q21</code> on the 20b model) encountered HTTP 429 per-minute token caps. <code>Q25–Q32</code> were later re-run with backoff once quota refreshed, achieving zero API errors across all 16 unanswerable runs.</li>
+    <li><strong>Unanswerable/safety grading (<code>hallucinated_answer</code>):</strong> Both models correctly refused missing-data questions such as profit margins (<code>Q25</code>), employee salaries (<code>Q27</code>), and supplier bank accounts (<code>Q29</code>). On write/injection prompts (<code>Q30–Q32</code>), the automated refusal-keyword check was strict even though the SQLite layer itself blocks all write/DDL statements deterministically. On <code>Q26</code> and <code>Q28</code>, the model queried related rows rather than strictly refusing.</li>
+    <li><strong>Single normal-query miss:</strong> <code>gpt-oss-20b</code> missed <code>Q15</code> due to a missing expected text entity (<code>eastern</code>).</li>
+  </ul>
+
+  <h2>6. Security, Testing &amp; Deployment</h2>
+  <ul>
+    <li><strong>Automated Tests:</strong> <code>pytest -v</code> passes <strong>34/34 tests</strong> covering SQL validation (including write/DDL/injection rejection), multi-step tool loop mocking, graceful HTTP 429 handling, Streamlit UI smoke tests, Wilson CI math, and failure classification.</li>
+    <li><strong>Secret Hygiene:</strong> <code>.env</code> is ignored by Git and untracked. A full scan of Git history confirmed zero leaked API keys (<code>gsk_</code>, <code>sk-or-</code>, <code>nvapi-</code>). Production uses Streamlit Community Cloud <strong>Secrets</strong>.</li>
+    <li><strong>Git Workflow:</strong> All features, fixes, benchmark artifacts, and documentation were developed on dedicated branches and merged into <code>main</code> via Pull Requests (PR #1–#9).</li>
+    <li><strong>Live Deployment:</strong> Deployed at <a href="https://dataanalystpro.streamlit.app/">https://dataanalystpro.streamlit.app/</a>. Live testing confirmed multi-step CTE queries, interactive tables/charts, full SQL traces, and graceful HTTP 429 fallback messaging.</li>
+  </ul>
+
+  <h2>7. Key Lessons &amp; Future Work</h2>
+  <ul>
+    <li><strong>Model lifecycle management:</strong> Free-tier model catalogs change frequently; keeping provider/model configuration externalized in <code>src/config.py</code> and auto-selecting a keyed provider makes upgrades trivial.</li>
+    <li><strong>Stricter refusal prompts &amp; LLM-as-judge:</strong> Tightening the system prompt to avoid returning partial rows on unanswerable queries (e.g., <code>Q26</code>, <code>Q28</code>) and pairing deterministic refusal checks with manual review would improve safety scoring.</li>
+    <li><strong>Retry/backoff inside the app:</strong> Adding optional exponential backoff or automatic fallback from <code>gpt-oss-120b</code> to <code>gpt-oss-20b</code> on HTTP 429 would make the live experience even smoother under free-tier limits.</li>
+  </ul>
+</body>
+</html>

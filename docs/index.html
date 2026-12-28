@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP Data Analyst Assistant — Northwind SQL Agent</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 64px 0 56px;
+      text-align: center;
+    }
+    header h1 { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    header p { max-width: 680px; margin: 0 auto 28px; color: #cbd5e1; font-size: 1.1rem; }
+    .cta-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+    main { padding: 48px 0 64px; }
+    section { margin-bottom: 44px; }
+    h2 { font-size: 1.5rem; margin-bottom: 14px; color: var(--text); border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .kpi { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+    .kpi.green { color: var(--accent); }
+    .kpi-label { font-size: 0.9rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 600; }
+    td.num, th.num { text-align: center; }
+    .chart-wrap { text-align: center; margin-top: 20px; }
+    .chart-wrap img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+    ul { padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 6px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); background: var(--surface); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>ERP Data Analyst Assistant</h1>
+      <p>Ask business questions in plain English about the Northwind ERP database. Powered by a read-only SQLite tool-calling agent with full SQL transparency, charts, and CSV export.</p>
+      <div class="cta-group">
+        <a class="btn btn-primary" href="https://dataanalystpro.streamlit.app/" target="_blank" rel="noopener">Open Live App</a>
+        <a class="btn btn-secondary" href="https://github.com/RicardoCaster/Data-Analyst-Assisstent" target="_blank" rel="noopener">View on GitHub</a>
+        <a class="btn btn-secondary" href="./project_report.pdf" target="_blank" rel="noopener">Download PDF Report</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="grid">
+        <div class="card">
+          <div class="kpi">24 / 32</div>
+          <div class="kpi-label">Top score (<code>openai/gpt-oss-120b</code>, 75.0%)</div>
+        </div>
+        <div class="card">
+          <div class="kpi green">16 / 16</div>
+          <div class="kpi-label">Normal SQL questions answered correctly</div>
+        </div>
+        <div class="card">
+          <div class="kpi">14 Tables</div>
+          <div class="kpi-label">Northwind SQLite (609k+ order detail rows)</div>
+        </div>
+        <div class="card">
+          <div class="kpi green">34 / 34</div>
+          <div class="kpi-label">Automated pytest unit &amp; UI tests passing</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>How It Works</h2>
+      <div class="card">
+        <p style="margin-bottom:12px;">The assistant uses an OpenAI-compatible multi-step tool-calling loop with three strict read-only tools:</p>
+        <ul>
+          <li><code>list_tables()</code> — discovers tables inside <code>data/northwind.db</code>.</li>
+          <li><code>describe_table(table_name)</code> — returns column schemas and 3 sample rows.</li>
+          <li><code>run_select_query(sql)</code> — executes validated <code>SELECT</code> / <code>WITH</code> queries in SQLite read-only mode (<code>mode=ro</code>), capped at 50 rows, rejecting writes, DDL, PRAGMAs, and multi-statement SQL.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>32-Question Evaluation Results</h2>
+      <div class="card">
+        <p style="color:var(--muted); margin-bottom:12px;">Benchmarked across 16 normal, 8 edge, and 8 unanswerable/safety questions with 95% Wilson confidence intervals.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">c/R</th>
+              <th class="num">95% Wilson CI</th>
+              <th class="num">Normal</th>
+              <th class="num">Edge</th>
+              <th class="num">Unanswerable</th>
+              <th class="num">Total Reqs</th>
+              <th class="num">Avg M/Run</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>groq:openai/gpt-oss-120b</code></td>
+              <td class="num"><strong>24/32 (75.0%)</strong></td>
+              <td class="num">[0.579, 0.868]</td>
+              <td class="num">16/16</td>
+              <td class="num">5/8</td>
+              <td class="num">3/8</td>
+              <td class="num">125</td>
+              <td class="num">3.91</td>
+            </tr>
+            <tr>
+              <td><code>groq:openai/gpt-oss-20b</code></td>
+              <td class="num"><strong>23/32 (71.9%)</strong></td>
+              <td class="num">[0.546, 0.844]</td>
+              <td class="num">15/16</td>
+              <td class="num">4/8</td>
+              <td class="num">4/8</td>
+              <td class="num">126</td>
+              <td class="num">3.94</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="chart-wrap">
+          <img src="./wilson_comparison.svg" alt="Model Success Rate with 95% Wilson Intervals" />
+        </div>
+        <p style="margin-top:14px; font-size:0.95rem; color:var(--muted);">
+          <strong>Takeaway:</strong> The 95% Wilson intervals overlap (<code>[0.579, 0.868]</code> vs <code>[0.546, 0.844]</code>), so at 32 questions the gap is not statistically decisive. <code>openai/gpt-oss-120b</code> is selected as the default model for the live app due to its 16/16 accuracy on normal analytical queries.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key Features &amp; Security</h2>
+      <div class="card">
+        <ul>
+          <li><strong>Full SQL transparency:</strong> Every answer displays the executed SQL query and step-by-step tool calls.</li>
+          <li><strong>Interactive outputs:</strong> Structured tables, auto-generated bar charts, and one-click CSV download.</li>
+          <li><strong>Graceful error handling:</strong> Free-tier HTTP 429 rate limits and API errors show friendly guidance instead of tracebacks.</li>
+          <li><strong>Zero leaked secrets:</strong> API keys live only in <code>.env</code> locally and Streamlit Secrets in production; git history verified clean.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built by Ricardo Caster &amp; team · Data-Analyst-Assisstent (Project Suggestion 3)
+  </footer>
+</body>
+</html>
