@@ -31,6 +31,17 @@ class ProviderSpec:
 
 
 PROVIDERS: Dict[str, ProviderSpec] = {
+    "google": ProviderSpec(
+        name="google",
+        display_name="Google AI Studio",
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        api_key_env="GOOGLE_API_KEY",
+        default_models=(
+            "gemini-3.1-flash-lite",
+            "gemini-3-flash-preview",
+            "gemini-3.5-flash",
+        ),
+    ),
     "groq": ProviderSpec(
         name="groq",
         display_name="Groq (Free Tier)",
@@ -51,16 +62,6 @@ PROVIDERS: Dict[str, ProviderSpec] = {
             "google/gemma-4-31b-it:free",
             "google/gemma-4-26b-a4b-it:free",
             "nvidia/nemotron-3-ultra-550b-a55b:free",
-        ),
-    ),
-    "google": ProviderSpec(
-        name="google",
-        display_name="Google AI Studio",
-        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-        api_key_env="GOOGLE_API_KEY",
-        default_models=(
-            "gemini-2.5-flash",
-            "gemini-2.0-flash",
         ),
     ),
     "nvidia": ProviderSpec(

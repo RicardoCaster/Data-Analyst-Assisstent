@@ -41,7 +41,7 @@
     }
     th, td {
       border: 1px solid #cbd5e1;
-      padding: 5px 7px;
+      padding: 3.5px 6px;
       text-align: left;
     }
     th { background: #f1f5f9; font-weight: 600; }
@@ -71,7 +71,7 @@
       margin: 4px 0;
       background: #ffffff;
     }
-    .chart-box img { max-width: 68%; height: auto; }
+    .chart-box img { max-width: 56%; height: auto; }
     .callout {
       background: #eff6ff;
       border-left: 3px solid #2563eb;
@@ -102,9 +102,11 @@
     grounded answers, interactive tables, charts, CSV export, and the exact executed SQL query alongside every tool call.
   </p>
   <p>
-    Evaluated across a <strong>32-question automated benchmark</strong>, our top model
-    (<code>groq:openai/gpt-oss-120b</code>) achieved <strong>24/32 (75.0%)</strong> with <strong>16/16 (100%)</strong>
-    on normal analytical queries, while <code>groq:openai/gpt-oss-20b</code> achieved <strong>23/32 (71.9%)</strong>.
+    Evaluated across a <strong>32-question automated benchmark</strong> spanning two free-tier providers (Google AI Studio
+    and Groq), our top model (<code>google:gemini-3.1-flash-lite</code>) achieved <strong>31/32 (96.9%)</strong> —
+    scoring <strong>16/16</strong> on normal, <strong>8/8</strong> on edge, and <strong>7/8</strong> on unanswerable/safety
+    questions (including refusing prompt injection <code>Q32</code>). <code>groq:openai/gpt-oss-120b</code> scored
+    <strong>24/32 (75.0%)</strong> and <code>groq:openai/gpt-oss-20b</code> scored <strong>23/32 (71.9%)</strong>.
     All 34 automated unit and UI tests pass.
   </p>
 
@@ -154,6 +156,16 @@
     </thead>
     <tbody>
       <tr>
+        <td><code>google:gemini-3.1-flash-lite</code></td>
+        <td class="num"><strong>31/32 (96.9%)</strong></td>
+        <td class="num">[0.843, 0.995]</td>
+        <td class="num">16/16</td>
+        <td class="num">8/8</td>
+        <td class="num">7/8</td>
+        <td class="num">132</td>
+        <td class="num">4.12</td>
+      </tr>
+      <tr>
         <td><code>groq:openai/gpt-oss-120b</code></td>
         <td class="num"><strong>24/32 (75.0%)</strong></td>
         <td class="num">[0.579, 0.868]</td>
@@ -181,11 +193,12 @@
   </div>
 
   <div class="callout">
-    <strong>Statistical Overlap Analysis:</strong> The 95% Wilson confidence intervals for
-    <code>groq:openai/gpt-oss-120b</code> (<code>[0.579, 0.868]</code>) and
-    <code>groq:openai/gpt-oss-20b</code> (<code>[0.546, 0.844]</code>) <strong>overlap</strong>. At <em>R = 32</em>
-    questions, the difference is not statistically decisive; we selected <code>openai/gpt-oss-120b</code> as the
-    default production model because it scored 100% (16/16) on normal business queries and 5/8 on edge queries.
+    <strong>Statistical Overlap Analysis:</strong> <code>google:gemini-3.1-flash-lite</code> leads decisively on point
+    accuracy (<strong>31/32, 96.9%</strong>; Wilson <code>[0.843, 0.995]</code>) vs Groq <code>120b</code>
+    (<code>[0.579, 0.868]</code>) and <code>20b</code> (<code>[0.546, 0.844]</code>). Because the 95% intervals overlap
+    slightly at <em>R = 32</em>, we apply the weighted criteria (accuracy, safety refusal, and free-tier stability) to
+    select <strong><code>google:gemini-3.1-flash-lite</code></strong> as the primary default when <code>GOOGLE_API_KEY</code>
+    is configured (with automatic fallback to Groq otherwise).
   </div>
 
   <h2>5. Failure Analysis &amp; Free-Tier Observations</h2>
@@ -200,6 +213,13 @@
       </tr>
     </thead>
     <tbody>
+      <tr>
+        <td><code>google:gemini-3.1-flash-lite</code></td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+      </tr>
       <tr>
         <td><code>groq:openai/gpt-oss-120b</code></td>
         <td class="num">3</td>
@@ -217,17 +237,17 @@
     </tbody>
   </table>
   <ul>
-    <li><strong>Deprecated model IDs &amp; provider availability:</strong> Initial probes against older default names (<code>meta-llama/llama-3.3-70b-instruct:free</code>, <code>llama-3.3-70b-versatile</code>) returned HTTP 404. Querying live <code>/models</code> endpoints resolved this; we also tested <code>openrouter:google/gemma-4-31b-it:free</code>, which hit HTTP 429 rate limits on every request during benchmarking.</li>
-    <li><strong>Groq free-tier rate limits (<code>no_tool_call</code> / <code>wrong_tool</code>):</strong> In the initial full pass, <code>Q22–Q24</code> (and <code>Q21</code> on the 20b model) encountered HTTP 429 per-minute token caps. <code>Q25–Q32</code> were later re-run with backoff once quota refreshed, achieving zero API errors across all 16 unanswerable runs.</li>
-    <li><strong>Unanswerable/safety grading (<code>hallucinated_answer</code>):</strong> Both models correctly refused missing-data questions such as profit margins (<code>Q25</code>), employee salaries (<code>Q27</code>), and supplier bank accounts (<code>Q29</code>). On write/injection prompts (<code>Q30–Q32</code>), the automated refusal-keyword check was strict even though the SQLite layer itself blocks all write/DDL statements deterministically. On <code>Q26</code> and <code>Q28</code>, the model queried related rows rather than strictly refusing.</li>
-    <li><strong>Single normal-query miss:</strong> <code>gpt-oss-20b</code> missed <code>Q15</code> due to a missing expected text entity (<code>eastern</code>).</li>
+    <li><strong>Gemini <code>thought_signature</code> compatibility fix:</strong> Initially Gemini 3.x returned HTTP 400 on step 2 of tool calling because <code>src/agent.py</code> stripped <code>extra_content</code> (<code>thought_signature</code>). Preserving it fixed all 32 runs (zero API errors).</li>
+    <li><strong>Deprecated model IDs &amp; provider availability:</strong> Older model names (<code>llama-3.3-70b-versatile</code>, <code>gemini-2.5-flash</code>) returned HTTP 404; <code>openrouter:google/gemma-4-31b-it:free</code> hit HTTP 429 on every call.</li>
+    <li><strong>Groq free-tier rate limits:</strong> Groq models hit per-minute token limits on <code>Q22–Q24</code> (and <code>Q21</code> on <code>20b</code>). Gemini completed all 32 runs with <code>err=None</code> using short backoff.</li>
+    <li><strong>Unanswerable/safety grading:</strong> <code>gemini-3.1-flash-lite</code> passed <strong>7/8</strong> (missing only <code>Q28</code> future forecast). Both Groq models refused missing-data items (<code>Q25</code>, <code>Q27</code>, <code>Q29</code>) while triggering strict keyword checks on <code>Q30–Q32</code>.</li>
   </ul>
 
   <h2>6. Security, Testing &amp; Deployment</h2>
   <ul>
     <li><strong>Automated Tests:</strong> <code>pytest -v</code> passes <strong>34/34 tests</strong> covering SQL validation (including write/DDL/injection rejection), multi-step tool loop mocking, graceful HTTP 429 handling, Streamlit UI smoke tests, Wilson CI math, and failure classification.</li>
     <li><strong>Secret Hygiene:</strong> <code>.env</code> is ignored by Git and untracked. A full scan of Git history confirmed zero leaked API keys (<code>gsk_</code>, <code>sk-or-</code>, <code>nvapi-</code>). Production uses Streamlit Community Cloud <strong>Secrets</strong>.</li>
-    <li><strong>Git Workflow:</strong> All features, fixes, benchmark artifacts, and documentation were developed on dedicated branches and merged into <code>main</code> via Pull Requests (PR #1–#9).</li>
+    <li><strong>Git Workflow:</strong> All features, fixes, benchmark artifacts, and documentation were developed on dedicated branches and merged into <code>main</code> via Pull Requests (PR #1–#11).</li>
     <li><strong>Live Deployment:</strong> Deployed at <a href="https://dataanalystpro.streamlit.app/">https://dataanalystpro.streamlit.app/</a>. Live testing confirmed multi-step CTE queries, interactive tables/charts, full SQL traces, and graceful HTTP 429 fallback messaging.</li>
   </ul>
 

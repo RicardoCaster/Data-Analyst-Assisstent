@@ -162,20 +162,28 @@ def run_agent(
                 request_count=request_count,
             )
 
+        serialized_tool_calls: List[Dict[str, Any]] = []
+        for tc in tool_calls:
+            tc_dict: Dict[str, Any] = {
+                "id": tc.id,
+                "type": "function",
+                "function": {
+                    "name": tc.function.name,
+                    "arguments": tc.function.arguments or "{}",
+                },
+            }
+            # Preserve provider-specific fields (e.g., Google Gemini thought_signature).
+            extra = getattr(tc, "extra_content", None)
+            if extra is None and getattr(tc, "model_extra", None):
+                extra = tc.model_extra.get("extra_content")
+            if extra is not None:
+                tc_dict["extra_content"] = extra
+            serialized_tool_calls.append(tc_dict)
+
         assistant_msg: Dict[str, Any] = {
             "role": "assistant",
             "content": message.content or "",
-            "tool_calls": [
-                {
-                    "id": tc.id,
-                    "type": "function",
-                    "function": {
-                        "name": tc.function.name,
-                        "arguments": tc.function.arguments or "{}",
-                    },
-                }
-                for tc in tool_calls
-            ],
+            "tool_calls": serialized_tool_calls,
         }
         messages.append(assistant_msg)
 

@@ -87,12 +87,12 @@
     <section>
       <div class="grid">
         <div class="card">
-          <div class="kpi">24 / 32</div>
-          <div class="kpi-label">Top score (<code>openai/gpt-oss-120b</code>, 75.0%)</div>
+          <div class="kpi">31 / 32</div>
+          <div class="kpi-label">Top score (<code>gemini-3.1-flash-lite</code>, 96.9%)</div>
         </div>
         <div class="card">
-          <div class="kpi green">16 / 16</div>
-          <div class="kpi-label">Normal SQL questions answered correctly</div>
+          <div class="kpi green">16/16 · 8/8</div>
+          <div class="kpi-label">Normal &amp; Edge SQL questions solved (100%)</div>
         </div>
         <div class="card">
           <div class="kpi">14 Tables</div>
@@ -136,6 +136,16 @@
           </thead>
           <tbody>
             <tr>
+              <td><code>google:gemini-3.1-flash-lite</code></td>
+              <td class="num"><strong>31/32 (96.9%)</strong></td>
+              <td class="num">[0.843, 0.995]</td>
+              <td class="num">16/16</td>
+              <td class="num">8/8</td>
+              <td class="num">7/8</td>
+              <td class="num">132</td>
+              <td class="num">4.12</td>
+            </tr>
+            <tr>
               <td><code>groq:openai/gpt-oss-120b</code></td>
               <td class="num"><strong>24/32 (75.0%)</strong></td>
               <td class="num">[0.579, 0.868]</td>
@@ -161,7 +171,7 @@
           <img src="./wilson_comparison.svg" alt="Model Success Rate with 95% Wilson Intervals" />
         </div>
         <p style="margin-top:14px; font-size:0.95rem; color:var(--muted);">
-          <strong>Takeaway:</strong> The 95% Wilson intervals overlap (<code>[0.579, 0.868]</code> vs <code>[0.546, 0.844]</code>), so at 32 questions the gap is not statistically decisive. <code>openai/gpt-oss-120b</code> is selected as the default model for the live app due to its 16/16 accuracy on normal analytical queries.
+          <strong>Takeaway:</strong> <code>google:gemini-3.1-flash-lite</code> leads at <strong>31/32 (96.9%)</strong> with 100% on both normal (16/16) and edge (8/8) questions and 7/8 on unanswerable/safety checks (including refusing the prompt injection).
         </p>
       </div>
     </section>
