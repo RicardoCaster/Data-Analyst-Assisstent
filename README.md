@@ -7,7 +7,7 @@ AI Data Analyst Assistant for natural-language queries over a simulated ERP data
 - **Project Landing Page (GitHub Pages):** https://ricardocaster.github.io/Data-Analyst-Assisstent/
 - **Demo Video:** https://ricardocaster.github.io/Data-Analyst-Assisstent/#demo-video ([docs/demo.mp4](docs/demo.mp4))
 - **PDF Report (2 pages):** [docs/project_report.pdf](docs/project_report.pdf)
-- **Demo Video Script:** [docs/demo_script.md](docs/demo_script.md)
+- **Project Guidelines:** [guidelines/](guidelines/)
 
 ## Features
 - Translates natural-language business questions into read-only SQLite `SELECT` queries.
@@ -58,7 +58,7 @@ AI Data Analyst Assistant for natural-language queries over a simulated ERP data
 ## Evaluation & Model Comparison
 Run the 32-question benchmark (`eval/questions.json`) across two or more models configured in `.env`:
 ```bash
-python -m eval.run_eval --models openrouter:meta-llama/llama-3.3-70b-instruct:free groq:llama-3.3-70b-versatile --delay 2
+python -m eval.run_eval --models google:gemini-3.1-flash-lite groq:openai/gpt-oss-120b groq:openai/gpt-oss-20b --delay 2
 ```
 This writes full per-question results, 95% Wilson confidence intervals, failure breakdown, request counts (`M`), and `wilson_comparison.svg` to `eval/results/`.
 
