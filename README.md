@@ -5,6 +5,7 @@ AI Data Analyst Assistant for natural-language queries over a simulated ERP data
 ## Links
 - **Live Demo (Streamlit):** https://dataanalystpro.streamlit.app/
 - **Project Landing Page (GitHub Pages):** https://ricardocaster.github.io/Data-Analyst-Assisstent/
+- **Demo Video:** https://ricardocaster.github.io/Data-Analyst-Assisstent/#demo-video ([docs/demo.mp4](docs/demo.mp4))
 - **PDF Report (2 pages):** [docs/project_report.pdf](docs/project_report.pdf)
 - **Demo Video Script:** [docs/demo_script.md](docs/demo_script.md)
 
