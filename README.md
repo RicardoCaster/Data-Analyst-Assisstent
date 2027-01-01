@@ -1,6 +1,6 @@
 # Data-Analyst-Assisstent
 
-AI Data Analyst Assistant for natural-language queries over a simulated ERP database (**Northwind SQLite**). Built as **Project 3** for the *Vibe Coding* course.
+AI Data Analyst Assistant for natural-language queries over a simulated ERP database (**Northwind SQLite**). Built as **Project 3** for the *Vibe Coding* course by **Ricardo Caster and Yuval Cohen**.
 
 ## Links
 - **Live Demo (Streamlit):** https://dataanalystpro.streamlit.app/
